@@ -1,0 +1,40 @@
+<?php
+require_once 'config/db.php';
+
+$id = $_GET['id'];
+
+$sale = $conn->query("
+    SELECT * FROM sales WHERE id = $id
+")->fetch(PDO::FETCH_ASSOC);
+
+$items = $conn->query("
+    SELECT si.*, m.name 
+    FROM sale_items si
+    JOIN medicines m ON si.medicine_id = m.id
+    WHERE sale_id = $id
+")->fetchAll(PDO::FETCH_ASSOC);
+?>
+
+<h3>Recibo</h3>
+
+<p>Data: <?= $sale['sale_date'] ?></p>
+<p>Método: <?= $sale['payment_method'] ?></p>
+
+<table border="1" width="100%">
+<tr><th>Produto</th><th>Qtd</th><th>Total</th></tr>
+
+<?php foreach($items as $i): ?>
+<tr>
+    <td><?= $i['name'] ?></td>
+    <td><?= $i['quantity'] ?></td>
+    <td><?= $i['quantity'] * $i['price'] ?></td>
+</tr>
+<?php endforeach; ?>
+
+</table>
+
+<h4>Total: <?= $sale['total_price'] ?> MZN</h4>
+
+<script>
+window.print();
+</script>

@@ -1,0 +1,75 @@
+<h4 class="mb-4">Atribuir Credenciais ao Funcionário</h4>
+
+<?php if(isset($success)): ?>
+<div class="alert alert-success"><?= $success ?></div>
+<?php endif; ?>
+
+<?php if(isset($error)): ?>
+<div class="alert alert-danger"><?= $error ?></div>
+<?php endif; ?>
+
+<form method="POST">
+
+<div class="row">
+
+    <!-- FUNCIONÁRIO -->
+    <div class="col-md-6 mb-3">
+        <label>Funcionário</label>
+        <select name="employee_id" class="form-select" required>
+            <option value="">Selecionar</option>
+            <?php foreach($employees as $e): ?>
+                <option value="<?= $e['id'] ?>">
+                    <?= $e['nome'] . " " . $e['apelido'] ?>
+                </option>
+            <?php endforeach; ?>
+        </select>
+    </div>
+
+    <!-- USERNAME -->
+    <div class="col-md-6 mb-3">
+        <label>Nome de Usuário</label>
+        <input type="text" name="username" class="form-control" required>
+    </div>
+
+    <!-- PASSWORD -->
+    <div class="col-md-6 mb-3">
+        <label>Senha</label>
+        <input type="password" name="password" class="form-control" required>
+    </div>
+
+    <!-- CONFIRMAR SENHA -->
+    <div class="col-md-6 mb-3">
+        <label>Confirmar Senha</label>
+        <input type="password" name="confirm_password" class="form-control" required>
+    </div>
+
+    <!-- PERFIL -->
+    <div class="col-md-6 mb-3">
+        <label>Perfil de Acesso</label>
+        <select name="role" class="form-select" required>
+            <option value="">Selecionar</option>
+            <option value="admin">Administrador</option>
+            <option value="tech">Técnico</option>
+        </select>
+    </div>
+
+</div>
+
+<button type="submit" name="save" class="btn btn-primary">
+    Criar Credenciais
+</button>
+
+</form>
+
+<script>
+// Validação de senha
+document.querySelector("form").addEventListener("submit", function(e){
+    let pass = document.querySelector("input[name='password']").value;
+    let confirm = document.querySelector("input[name='confirm_password']").value;
+
+    if(pass !== confirm){
+        alert("As senhas não coincidem!");
+        e.preventDefault();
+    }
+});
+</script>

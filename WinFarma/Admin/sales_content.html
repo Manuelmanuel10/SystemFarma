@@ -1,0 +1,141 @@
+<h4 class="mb-4">Nova Venda</h4>
+
+<div class="row">
+
+<!-- PRODUTOS -->
+<div class="col-md-5">
+    <input type="text" id="search" class="form-control mb-2" placeholder="Pesquisar produto...">
+
+    <ul class="list-group" id="productList">
+        <?php foreach($medicines as $m): ?>
+        <li class="list-group-item d-flex justify-content-between">
+            <?= $m['name'] ?> (<?= $m['price'] ?> MZN)
+            <button class="btn btn-sm btn-primary" onclick="addToCart(<?= $m['id'] ?>,'<?= $m['name'] ?>',<?= $m['price'] ?>)">
+                +
+            </button>
+        </li>
+        <?php endforeach; ?>
+    </ul>
+</div>
+
+<!-- CARRINHO -->
+<div class="col-md-7">
+    <h5>Carrinho</h5>
+
+    <table class="table" id="cartTable">
+        <thead>
+            <tr>
+                <th>Produto</th>
+                <th>Qtd</th>
+                <th>Preço</th>
+                <th>Total</th>
+                <th></th>
+            </tr>
+        </thead>
+        <tbody></tbody>
+    </table>
+
+    <h4>Total: <span id="total">0</span> MZN</h4>
+
+    <!-- PAGAMENTO -->
+    <select id="payment" class="form-select mb-2">
+        <option value="">Método de pagamento</option>
+        <option value="cash">Cash</option>
+        <option value="emola">e-Mola</option>
+        <option value="mpesa">M-Pesa</option>
+    </select>
+
+    <button class="btn btn-success w-100" onclick="checkout()">Finalizar Venda</button>
+
+</div>
+
+</div>
+
+<script>
+let cart = [];
+
+function addToCart(id, name, price){
+
+    let item = cart.find(p => p.id === id);
+
+    if(item){
+        item.qty++;
+    } else {
+        cart.push({id, name, price, qty:1});
+    }
+
+    renderCart();
+}
+
+function renderCart(){
+
+    let tbody = document.querySelector("#cartTable tbody");
+    tbody.innerHTML = "";
+
+    let total = 0;
+
+    cart.forEach((item, index) => {
+
+        let subtotal = item.price * item.qty;
+        total += subtotal;
+
+        tbody.innerHTML += `
+            <tr>
+                <td>${item.name}</td>
+                <td>
+                    <input type="number" value="${item.qty}" min="1"
+                    onchange="updateQty(${index}, this.value)">
+                </td>
+                <td>${item.price}</td>
+                <td>${subtotal}</td>
+                <td>
+                    <button onclick="removeItem(${index})">X</button>
+                </td>
+            </tr>
+        `;
+    });
+
+    document.getElementById("total").innerText = total.toFixed(2);
+}
+
+function updateQty(index, qty){
+    cart[index].qty = parseInt(qty);
+    renderCart();
+}
+
+function removeItem(index){
+    cart.splice(index,1);
+    renderCart();
+}
+
+// FINALIZAR VENDA
+function checkout(){
+
+    let payment = document.getElementById("payment").value;
+
+    if(cart.length === 0){
+        alert("Carrinho vazio!");
+        return;
+    }
+
+    if(!payment){
+        alert("Selecione método de pagamento!");
+        return;
+    }
+
+    fetch("save_sale.php", {
+        method: "POST",
+        headers: {"Content-Type":"application/json"},
+        body: JSON.stringify({cart, payment})
+    })
+    .then(res => res.json())
+    .then(data => {
+        alert("Venda realizada!");
+
+        window.open("receipt.php?id=" + data.sale_id, "_blank");
+
+        cart = [];
+        renderCart();
+    });
+}
+</script>

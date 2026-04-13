@@ -1,0 +1,33 @@
+<?php
+$stmt = $conn->query("
+    SELECT u.*, e.nome, e.apelido 
+    FROM users u
+    LEFT JOIN employees e ON u.employee_id = e.id
+");
+
+$users = $stmt->fetchAll(PDO::FETCH_ASSOC);
+?>
+<table class="table">
+<tr>
+    <th>Nome</th>
+    <th>Usuário</th>
+    <th>Perfil</th>
+    <th>Status</th>
+    <th>Ações</th>
+</tr>
+
+<?php foreach($users as $u): ?>
+<tr>
+    <td><?= $u['nome']." ".$u['apelido'] ?></td>
+    <td><?= $u['username'] ?></td>
+    <td><?= $u['role'] ?></td>
+    <td>
+        <?= $u['is_active'] ? "Ativo" : "Inativo" ?>
+    </td>
+    <td>
+        <a href="edit_user.php?id=<?= $u['id'] ?>">Editar</a>
+        <a href="toggle_user.php?id=<?= $u['id'] ?>">Ativar/Desativar</a>
+    </td>
+</tr>
+<?php endforeach; ?>
+</table>

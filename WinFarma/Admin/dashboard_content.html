@@ -1,0 +1,104 @@
+<h4 class="mb-4">Dashboard Administrativo</h4>
+
+<div class="row">
+
+<!-- LUCRO -->
+<div class="col-md-3">
+    <div class="card p-3">
+        <h6>Lucro Diário</h6>
+        <strong><?= number_format($daily_profit,2) ?> MZN</strong>
+    </div>
+</div>
+
+<div class="col-md-3">
+    <div class="card p-3">
+        <h6>Lucro Mensal</h6>
+        <strong><?= number_format($monthly_profit,2) ?> MZN</strong>
+    </div>
+</div>
+
+<div class="col-md-3">
+    <div class="card p-3">
+        <h6>Stock Total</h6>
+        <strong><?= $total_stock ?></strong>
+    </div>
+</div>
+
+<div class="col-md-3">
+    <div class="card p-3">
+        <h6>Produto Mais Vendido</h6>
+        <strong><?= $top_product['name'] ?? '-' ?></strong>
+    </div>
+</div>
+
+</div>
+
+<hr>
+
+<!-- VENDAS POR USUÁRIO -->
+<h5>Vendas por Funcionário</h5>
+<table class="table table-bordered">
+<tr>
+    <th>Usuário</th>
+    <th>Total (MZN)</th>
+</tr>
+
+<?php foreach($sales_users as $s): ?>
+<tr>
+    <td><?= $s['username'] ?></td>
+    <td><?= number_format($s['total'],2) ?></td>
+</tr>
+<?php endforeach; ?>
+</table>
+
+<hr>
+
+<!-- FUNCIONÁRIO DO MÊS -->
+<h5>Funcionário do Mês</h5>
+
+<?php if($employee_month): ?>
+<div class="card p-3 d-flex flex-row align-items-center">
+    <img src="uploads/photos/<?= $employee_month['foto'] ?>" width="80" class="rounded me-3">
+    <div>
+        <strong><?= $employee_month['nome']." ".$employee_month['apelido'] ?></strong><br>
+        <?= number_format($employee_month['total'],2) ?> MZN
+    </div>
+</div>
+<?php endif; ?>
+
+<hr>
+
+<!-- ALERTAS -->
+<h5>Alertas</h5>
+
+<div class="alert alert-danger">
+    Stock crítico: <?= count($low_stock) ?> produtos
+</div>
+
+<div class="alert alert-warning">
+    Medicamentos vencendo: <?= count($expiring) ?>
+</div>
+
+<hr>
+
+<!-- PRODUTOS PARADOS -->
+<h5>Produtos sem venda (30 dias)</h5>
+<ul>
+<?php foreach($no_sales as $p): ?>
+<li><?= $p['name'] ?></li>
+<?php endforeach; ?>
+</ul>
+
+<hr>
+
+<!-- INSIGHTS -->
+<h5>Insights</h5>
+
+<?php
+// Exemplo simples de insight
+$growth = rand(50,200);
+?>
+
+<div class="alert alert-info">
+    Produto X vendeu <?= $growth ?>% mais este mês
+</div>

@@ -1,0 +1,534 @@
+<?php
+session_start();
+if(!isset($_SESSION['user_id'])){
+    header("Location: login.php");
+    exit;
+}
+
+// Definir nome da página dinamicamente
+$page_title = isset($page_title) ? $page_title : "Dashboard";
+
+// Foto do usuário (placeholder se não existir)
+$user_photo = isset($_SESSION['photo']) ? $_SESSION['photo'] : "https://via.placeholder.com/40";
+
+// Notificações (exemplo)
+$notifications = 3;
+?>
+
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+<meta charset="UTF-8">
+<title><?= $page_title ?></title>
+
+<link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
+<link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css">
+<style>
+    /* CSS atualizado */
+    
+    
+    /* SIDEBAR */
+.sidebar {
+    width: 260px;
+    height: 100vh;
+    position: fixed;
+    background: #0d6efd;
+    color: #fff;
+    transition: all 0.3s ease;
+    overflow-y: auto;
+}
+
+/* COLLAPSE */
+.sidebar.collapsed {
+    width: 70px;
+}
+
+/* LOGO */
+.sidebar .logo {
+    padding: 15px;
+    text-align: center;
+    font-weight: bold;
+}
+
+/* LINKS */
+.sidebar a {
+    color: #fff;
+    display: flex;
+    align-items: center;
+    padding: 10px;
+    text-decoration: none;
+    border-radius: 6px;
+    transition: 0.2s;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+/* ÍCONES */
+.sidebar i {
+    margin-right: 10px;
+    font-size: 18px;
+}
+
+/* SUBMENU */
+.submenu {
+    max-height: 0;
+    overflow: hidden;
+    transition: max-height 0.3s ease;
+    padding-left: 15px;
+}
+
+.submenu.open {
+    max-height: 500px;
+}
+
+/* ATIVO */
+.active {
+    background: rgba(255,255,255,0.3);
+}
+
+/* CONTEÚDO */
+.main-content {
+    margin-left: 260px;
+    transition: 0.3s;
+    padding: 20px;
+}
+
+.sidebar.collapsed + .main-content {
+    margin-left: 70px;
+}
+    
+    
+    
+    
+ 							/* fecho */   
+    
+    
+    
+    
+    
+body {
+    overflow-x: hidden;
+}
+
+/* SIDEBAR */
+.sidebar {
+    width: 250px;
+    height: 100vh;
+    position: fixed;
+    background: #5dade2;
+    color: white;
+    display: flex;
+    flex-direction: column;
+    transition: 0.3s;
+}
+
+.sidebar.collapsed {
+    width: 70px;
+}
+
+.sidebar .logo {
+    font-size: 20px;
+    font-weight: bold;
+    text-align: center;
+    padding: 15px;
+}
+
+.sidebar a {
+    color: white;
+    padding: 12px 20px;
+    text-decoration: none;
+    display: flex;
+    align-items: center;
+}
+
+.sidebar a:hover {
+    background: rgba(255,255,255,0.2);
+}
+
+.sidebar i {
+    font-size: 18px;
+}
+
+.sidebar .text {
+    margin-left: 10px;
+}
+
+.sidebar.collapsed .text {
+    display: none;
+}
+
+/* FOOTER USER */
+.sidebar-footer {
+    margin-top: auto;
+    text-align: center;
+    padding: 15px;
+}
+
+/* CONTENT */
+.content {
+    margin-left: 250px;
+    transition: 0.3s;
+}
+
+.content.expanded {
+    margin-left: 70px;
+}
+
+/* TOPBAR */
+.topbar {
+    background: #f1f3f4;
+    padding: 10px 15px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+/* SEARCH */
+#searchInput {
+    width: 250px;
+}
+
+/* NOTIFICATION BADGE */
+.notification {
+    position: relative;
+}
+
+.notification .badge {
+    position: absolute;
+    top: -5px;
+    right: -8px;
+}
+    /* USER BOX */
+.user-box {
+    position: absolute;
+    bottom: 0;
+    width: 100%;
+    padding: 10px;
+    background: rgba(0,0,0,0.2);
+    display: flex;
+    align-items: center;
+    gap: 10px;
+}
+
+/* FOTO */
+.user-box img {
+    width: 40px;
+    height: 40px;
+    border-radius: 50%;
+    object-fit: cover;
+}
+
+/* INFO */
+.user-info {
+    flex: 1;
+    font-size: 14px;
+}
+
+.user-info small {
+    display: block;
+    font-size: 12px;
+    opacity: 0.8;
+}
+
+/* COLLAPSE */
+.sidebar.collapsed .user-info {
+    display: none;
+}
+    
+    .sidebar {
+    padding-bottom: 70px; /* espaço para user box */
+    position: fixed;
+}
+</style>
+</head>
+
+<body>
+
+<!-- SIDEBAR -->
+<?php include_once 'helpers/permissions.php'; ?>
+
+<div class="sidebar" id="sidebar">
+
+    <div class="logo">
+        💊 WinFarma
+    </div>
+
+    <!-- DASHBOARD -->
+    <a href="dashboard.php" class="<?= basename($_SERVER['PHP_SELF'])=='dashboard.php'?'active':'' ?>">
+        <i class="bi bi-speedometer2"></i> <span>Dashboard</span>
+    </a>
+
+    <!-- PRODUTOS -->
+    <?php if(can('admin')): ?>
+    <a onclick="toggleMenu('produtos')">
+        <i class="bi bi-capsule"></i> <span>Produtos</span>
+    </a>
+
+    <div id="produtos" class="submenu">
+        <a href="add_medicine.php">Cadastrar</a>
+        <a href="medicines.php">Lista</a>
+        <a href="categories.php">Categorias</a>
+        <a href="low_stock.php">Stock Crítico</a>
+    </div>
+    <?php endif; ?>
+
+    <!-- VENDAS -->
+    <a onclick="toggleMenu('vendas')">
+        <i class="bi bi-cart"></i> <span>Vendas</span>
+    </a>
+
+    <div id="vendas" class="submenu">
+        <a href="sales.php">Nova Venda</a>
+        <a href="sales_list.php">Histórico</a>
+    </div>
+
+    <!-- DEVOLUÇÕES -->
+    <a onclick="toggleMenu('devolucoes')">
+        <i class="bi bi-arrow-return-left"></i> <span>Devoluções</span>
+    </a>
+
+    <div id="devolucoes" class="submenu">
+        <a href="return.php">Nova</a>
+        <?php if(can('admin')): ?>
+        <a href="returns_admin.php">Aprovar</a>
+        <?php endif; ?>
+    </div>
+
+    <!-- FUNCIONÁRIOS -->
+    <?php if(can('admin')): ?>
+    <a onclick="toggleMenu('func')">
+        <i class="bi bi-people"></i> <span>Funcionários</span>
+    </a>
+
+    <div id="func" class="submenu">
+        <a href="add_employee.php">Cadastrar</a>
+        <a href="employees.php">Lista</a>
+        <a href="assign_user.php">Credenciais</a>
+    </div>
+    <?php endif; ?>
+
+    <!-- RELATÓRIOS -->
+    <?php if(can('admin')): ?>
+    <a onclick="toggleMenu('rel')">
+        <i class="bi bi-bar-chart"></i> <span>Relatórios</span>
+    </a>
+
+    <div id="rel" class="submenu">
+        <a href="reports.php">Categoria</a>
+        <a href="dashboard_charts.php">Gráficos</a>
+    </div>
+    <?php endif; ?>
+
+    <!-- AUDITORIA -->
+    <?php if(can('admin')): ?>
+    <a href="audit_logs.php">
+        <i class="bi bi-journal-text"></i> <span>Auditoria</span>
+    </a>
+    <?php endif; ?>
+
+    <!-- LOGOUT -->
+    <a href="logout.php">
+        <i class="bi bi-box-arrow-right"></i> <span>Sair</span>
+    </a>
+<div class="user-box">
+
+    <img src="uploads/photos/<?= $_SESSION['user_photo'] ?? 'default.png' ?>">
+
+    <div class="user-info">
+        <strong><?= $_SESSION['user_name'] ?></strong>
+        <small><?= $_SESSION['role'] ?></small>
+    </div>
+            <h1>qweer</h1>
+    <a href="logout.php" class="text-white">
+        <i class="bi bi-box-arrow-right"></i>
+    </a>
+
+</div>
+</div>
+<!-- USER INFO -->
+
+<!-- CONTENT -->
+<div class="content" id="content">
+
+    <!-- TOPBAR -->
+    <div class="topbar">
+
+        <!-- ESQUERDA -->
+        <div class="d-flex align-items-center">
+            <button class="btn btn-outline-primary me-3" onclick="toggleSidebar()">
+                <i class="bi bi-list"></i>
+            </button>
+
+            <h5 class="mb-0"><?= $page_title ?></h5>
+        </div>
+
+        <!-- DIREITA -->
+        <div class="d-flex align-items-center gap-3">
+
+            <!-- PESQUISA -->
+            <input type="text" id="searchInput" class="form-control form-control-sm" placeholder="Pesquisar...">
+
+            <!-- NOTIFICAÇÃO -->
+            <div class="notification">
+                <i class="bi bi-bell fs-5"></i>
+                <span class="badge bg-danger"><?= $notifications ?></span>
+            </div>
+
+        </div>
+
+    </div>
+
+    <!-- CONTEÚDO DINÂMICO -->
+            
+        <h4 class="mb-4">Cadastro de Funcionário</h4>
+
+<?php if(isset($success)): ?>
+<div class="alert alert-success"><?= $success ?></div>
+<?php endif; ?>
+
+<?php if(isset($error)): ?>
+<div class="alert alert-danger"><?= $error ?></div>
+<?php endif; ?>
+
+<form method="POST" enctype="multipart/form-data">
+
+<div class="row">
+
+    <div class="col-md-4 mb-3">
+        <label>Nome</label>
+        <input type="text" name="nome" class="form-control" required>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label>Apelido</label>
+        <input type="text" name="apelido" class="form-control" required>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label>Data de Nascimento</label>
+        <input type="date" name="data_nascimento" id="data_nascimento" class="form-control" required>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <label>Idade</label>
+        <input type="text" id="idade" class="form-control" readonly>
+    </div>
+
+    <div class="col-md-3 mb-3">
+        <label>Nível Académico</label>
+        <select name="nivel" id="nivel" class="form-select" required>
+            <option value="">Selecionar</option>
+            <option>Médio</option>
+            <option>Superior</option>
+        </select>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>Área de Formação</label>
+        <input type="text" name="area" id="area" class="form-control" required>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label>Contacto</label>
+        <input type="text" name="contacto" class="form-control" required>
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label>Email (opcional)</label>
+        <input type="email" name="email" class="form-control">
+    </div>
+
+    <div class="col-md-4 mb-3">
+        <label>Documento (PDF único)</label>
+        <input type="file" name="documento" class="form-control" accept=".pdf" required>
+    </div>
+
+    <div class="col-md-6 mb-3">
+        <label>Foto (tipo passe)</label>
+        <input type="file" name="foto" class="form-control" accept="image/*" onchange="previewFoto(event)" required>
+    </div>
+
+    <div class="col-md-6 mb-3 text-center">
+        <img id="preview" src="https://via.placeholder.com/120" width="120" class="rounded border">
+    </div>
+
+</div>
+
+<button type="submit" name="save" class="btn btn-primary">Cadastrar</button>
+
+</form>
+
+<script>
+   <script>
+
+function toggleMenu(id){
+    let el = document.getElementById(id);
+    el.classList.toggle("open");
+}
+
+// COLLAPSE SIDEBAR
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("collapsed");
+}
+    
+    
+    
+// Calcular idade automaticamente
+document.getElementById("data_nascimento").addEventListener("change", function(){
+    let birth = new Date(this.value);
+    let today = new Date();
+
+    let age = today.getFullYear() - birth.getFullYear();
+    let m = today.getMonth() - birth.getMonth();
+
+    if(m < 0 || (m === 0 && today.getDate() < birth.getDate())){
+        age--;
+    }
+
+    document.getElementById("idade").value = age;
+});
+
+// Preview da foto
+function previewFoto(event){
+    let reader = new FileReader();
+    reader.onload = function(){
+        document.getElementById("preview").src = reader.result;
+    }
+    reader.readAsDataURL(event.target.files[0]);
+}
+</script>    
+            
+            
+            
+    <div class="p-3">
+        <?php
+        if(isset($page_content)){
+            include($page_content);
+        }
+        ?>
+    </div>
+
+</div>
+
+<script>
+// Toggle Sidebar
+function toggleSidebar(){
+    document.getElementById("sidebar").classList.toggle("collapsed");
+    document.getElementById("content").classList.toggle("expanded");
+}
+
+// Pesquisa instantânea
+document.getElementById("searchInput").addEventListener("keyup", function(){
+    let filter = this.value.toLowerCase();
+    document.querySelectorAll(".searchable tr").forEach(row => {
+        let text = row.textContent.toLowerCase();
+        row.style.display = text.includes(filter) ? "" : "none";
+    });
+});
+</script>
+
+</body>
+</html>
